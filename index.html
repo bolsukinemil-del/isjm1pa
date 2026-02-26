@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анимация открытия пака</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #0a0c0f;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Arial Black', sans-serif;
+        }
+        
+        .container {
+            background: linear-gradient(45deg, #1a1e24, #2a2f38);
+            border-radius: 40px;
+            padding: 30px;
+            box-shadow: 0 30px 40px rgba(0,0,0,0.8), inset 0 1px 3px rgba(255,255,255,0.1);
+        }
+        
+        .card {
+            width: 400px;
+            height: 560px;
+            background: #2c3e50;
+            border-radius: 40px;
+            overflow: hidden;
+            position: relative;
+            border: 4px solid #ffd700;
+            box-shadow: 0 0 30px rgba(255,215,0,0.3);
+        }
+        
+        .screen {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.3s;
+            background-size: contain !important;
+            background-position: center !important;
+            background-repeat: no-repeat !important;
+        }
+        
+        /* Начальный экран */
+        #startScreen {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            cursor: pointer;
+            z-index: 10;
+        }
+        
+        #startScreen span {
+            color: white;
+            font-size: 4rem;
+            text-shadow: 0 0 20px rgba(255,255,255,0.8);
+            background: rgba(0,0,0,0.3);
+            padding: 20px 50px;
+            border-radius: 60px;
+            border: 3px solid white;
+            transform: scale(1);
+            transition: 0.2s;
+        }
+        
+        #startScreen:hover span {
+            transform: scale(1.1);
+            background: rgba(0,0,0,0.5);
+        }
+        
+        /* Белая вспышка */
+        #flashScreen {
+            background: white !important;
+            z-index: 9;
+        }
+        
+        /* Экран с флагом */
+        #flagScreen {
+            background-image: url('https://lh3.googleusercontent.com/d/1B9m-_bHuSlng-7zTdNLKnmqnvMRzdFv4');
+            z-index: 8;
+        }
+        
+        /* Экран с клубом */
+        #clubScreen {
+            background-image: url('https://lh3.googleusercontent.com/d/1xfXGfadOHWgL0X39NhXZ5MNZk1E5NCcv');
+            z-index: 7;
+        }
+        
+        /* Экран с карточкой */
+        #playerScreen {
+            background-image: url('https://lh3.googleusercontent.com/d/1zv0xA7TxRTZfOEx_MzgpcQYJHp_WlP4G');
+            z-index: 6;
+        }
+        
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .caption {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: white;
+            font-size: 2rem;
+            text-shadow: 3px 3px 0 #000;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            padding: 20px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        
+        .repeat-btn {
+            background: #ffd700;
+            color: #1a1e24;
+            border: none;
+            font-size: 1.8rem;
+            font-weight: bold;
+            padding: 20px 50px;
+            margin-top: 30px;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 10px 0 #b8860b, 0 10px 30px black;
+            transition: 0.1s;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+        
+        .repeat-btn:active {
+            transform: translateY(10px);
+            box-shadow: 0 0 0 #b8860b, 0 10px 30px black;
+        }
+        
+        .repeat-btn:hover {
+            background: #ffed4a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <!-- Начальный экран с надписью НАЖМИ -->
+            <div id="startScreen" class="screen" onclick="startAnimation()">
+                <span>НАЖМИ</span>
+            </div>
+            
+            <!-- Белая вспышка -->
+            <div id="flashScreen" class="screen hidden"></div>
+            
+            <!-- Флаг Дагестана -->
+            <div id="flagScreen" class="screen hidden">
+                <div class="caption">ДАГЕСТАН</div>
+            </div>
+            
+            <!-- Клуб Анжи -->
+            <div id="clubScreen" class="screen hidden">
+                <div class="caption">АНЖИ</div>
+            </div>
+            
+            <!-- Карточка игрока -->
+            <div id="playerScreen" class="screen hidden">
+                <div class="caption">ИГРОК</div>
+            </div>
+        </div>
+        
+        <button class="repeat-btn" onclick="resetAnimation()">🔄 ПОВТОРИТЬ</button>
+    </div>
+
+    <script>
+        // Получаем все экраны
+        const startScreen = document.getElementById('startScreen');
+        const flashScreen = document.getElementById('flashScreen');
+        const flagScreen = document.getElementById('flagScreen');
+        const clubScreen = document.getElementById('clubScreen');
+        const playerScreen = document.getElementById('playerScreen');
+        
+        let timeoutIds = [];
+        
+        // Функция скрытия всех экранов
+        function hideAllScreens() {
+            startScreen.classList.add('hidden');
+            flashScreen.classList.add('hidden');
+            flagScreen.classList.add('hidden');
+            clubScreen.classList.add('hidden');
+            playerScreen.classList.add('hidden');
+        }
+        
+        // Функция показа конкретного экрана
+        function showScreen(screen) {
+            hideAllScreens();
+            screen.classList.remove('hidden');
+        }
+        
+        // Основная анимация
+        function startAnimation() {
+            // Очищаем предыдущие таймеры
+            timeoutIds.forEach(id => clearTimeout(id));
+            timeoutIds = [];
+            
+            // Показываем белую вспышку
+            showScreen(flashScreen);
+            
+            // Через 2 секунды показываем флаг
+            timeoutIds.push(setTimeout(() => {
+                showScreen(flagScreen);
+            }, 2000));
+            
+            // Через 4 секунды показываем клуб
+            timeoutIds.push(setTimeout(() => {
+                showScreen(clubScreen);
+            }, 4000));
+            
+            // Через 6 секунд показываем карточку игрока
+            timeoutIds.push(setTimeout(() => {
+                showScreen(playerScreen);
+            }, 6000));
+        }
+        
+        // Сброс анимации
+        function resetAnimation() {
+            // Очищаем таймеры
+            timeoutIds.forEach(id => clearTimeout(id));
+            timeoutIds = [];
+            
+            // Показываем начальный экран
+            showScreen(startScreen);
+        }
+        
+        // Проверка загрузки изображений (на случай ошибок 404)
+        function checkImages() {
+            const images = [
+                'https://lh3.googleusercontent.com/d/1B9m-_bHuSlng-7zTdNLKnmqnvMRzdFv4',
+                'https://lh3.googleusercontent.com/d/1xfXGfadOHWgL0X39NhXZ5MNZk1E5NCcv',
+                'https://lh3.googleusercontent.com/d/1zv0xA7TxRTZfOEx_MzgpcQYJHp_WlP4G'
+            ];
+            
+            images.forEach(url => {
+                const img = new Image();
+                img.onerror = () => {
+                    console.warn('Ошибка загрузки:', url);
+                    // Если картинка не грузится, показываем цветной фон
+                    document.querySelectorAll('[style*="' + url.split('d/')[1] + '"]').forEach(el => {
+                        el.style.backgroundImage = 'linear-gradient(45deg, #ff6b6b, #4ecdc4)';
+                    });
+                };
+                img.src = url;
+            });
+        }
+        
+        // Запускаем проверку
+        checkImages();
+    </script>
+</body>
+</html>
